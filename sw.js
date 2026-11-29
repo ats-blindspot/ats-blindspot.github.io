@@ -1,6 +1,6 @@
 
 // BLINDSPOT SERVICE WORKER
-const CACHE_NAME = 'blindspot-v3.0.8';
+const CACHE_NAME = 'blindspot-v4.0.8';
 
 const ASSETS = [
   './',
