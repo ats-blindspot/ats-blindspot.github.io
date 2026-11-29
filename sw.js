@@ -1,6 +1,5 @@
 
-// BLINDSPOT SERVICE WORKER
-const CACHE_NAME = 'blindspot-v4.0.9';
+const CACHE_NAME = 'blindspot-v3.0.9';
 
 const ASSETS = [
   './',
@@ -10,38 +9,80 @@ const ASSETS = [
   './icon-512.png'
 ];
 
-// Install Service Worker & Cache Files
+// INSTALL: Download new files and activate the new worker
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
-// Activate & Clear Old BLINDSPOT Cache
+// ACTIVATE: Remove old BLINDSPOT caches and take control
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
+    caches.keys()
+      .then((keys) => Promise.all(
         keys
           .filter(key =>
             key.startsWith('blindspot-') && key !== CACHE_NAME
           )
-          .map(key => caches.delete(key));
-      );
-    })
+          .map(key => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
   );
 });
 
-// Fetch from Cache (Offline Support)
+// FETCH: Always check the network first for HTML pages.
+// This prevents an old cached index.html from being served.
 self.addEventListener('fetch', (e) => {
+  const request = e.request;
+  const url = new URL(request.url);
+
   if (
-    e.request.url.includes('supabase.co') ||
-    e.request.url.includes('functions/v1')
+    url.hostname.includes('supabase.co') ||
+    url.pathname.includes('/functions/v1/')
   ) return;
 
+  if (request.method !== 'GET' || url.origin !== self.location.origin) {
+    return;
+  }
+
+  // HTML navigation: network first, cache fallback for offline use
+  if (request.mode === 'navigate') {
+    e.respondWith(
+      fetch(new Request(request, { cache: 'no-cache' }))
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache =>
+              cache.put('./index.html', copy)
+            );
+          }
+          return response;
+        })
+        .catch(async () => {
+          return await caches.match(request) ||
+                 await caches.match('./index.html') ||
+                 Response.error();
+        })
+    );
+    return;
+  }
+
+  // Other files: use current cache first, then network
   e.respondWith(
-    caches.match(e.request).then((cached) => {
-      return cached || fetch(e.request);
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+
+      const response = await fetch(request);
+
+      if (response.ok) {
+        cache.put(request, response.clone());
+      }
+
+      return response;
     })
   );
 });
@@ -50,6 +91,7 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', function(event) {
   if (event.data) {
     const data = event.data.json();
+
     const options = {
       body: data.body,
       icon: './icon-192.png',
@@ -63,6 +105,7 @@ self.addEventListener('push', function(event) {
   }
 });
 
+// NOTIFICATION CLICK
 self.addEventListener('notificationclick', function(event) {
   event.notification.close();
 
