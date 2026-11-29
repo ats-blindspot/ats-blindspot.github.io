@@ -1,5 +1,6 @@
-// CHANGE THIS VERSION NUMBER EVERY TIME YOU DEPLOY AN UPDATE (e.g., v1.0.2, v1.0.3)
-const CACHE_NAME = 'blindspot-v3.0.7'; 
+
+// BLINDSPOT SERVICE WORKER
+const CACHE_NAME = 'blindspot-v3.0.8';
 
 const ASSETS = [
   './',
@@ -11,27 +12,33 @@ const ASSETS = [
 
 // Install Service Worker & Cache Files
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
 });
 
-// Activate & Clear Old Cache
+// Activate & Clear Old BLINDSPOT Cache
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+        keys
+          .filter(key =>
+            key.startsWith('blindspot-') && key !== CACHE_NAME
+          )
+          .map(key => caches.delete(key));
       );
-    }).then(() => self.clients.claim())
+    })
   );
 });
 
 // Fetch from Cache (Offline Support)
 self.addEventListener('fetch', (e) => {
-  if (e.request.url.includes('supabase.co') || e.request.url.includes('functions/v1')) return;
-  
+  if (
+    e.request.url.includes('supabase.co') ||
+    e.request.url.includes('functions/v1')
+  ) return;
+
   e.respondWith(
     caches.match(e.request).then((cached) => {
       return cached || fetch(e.request);
@@ -39,7 +46,7 @@ self.addEventListener('fetch', (e) => {
   );
 });
 
-// --- PUSH NOTIFICATION LISTENER (YOUR OWN) ---
+// PUSH NOTIFICATION LISTENER
 self.addEventListener('push', function(event) {
   if (event.data) {
     const data = event.data.json();
@@ -49,6 +56,7 @@ self.addEventListener('push', function(event) {
       badge: './icon-192.png',
       vibrate: [100, 50, 100]
     };
+
     event.waitUntil(
       self.registration.showNotification(data.title, options)
     );
@@ -57,6 +65,7 @@ self.addEventListener('push', function(event) {
 
 self.addEventListener('notificationclick', function(event) {
   event.notification.close();
+
   event.waitUntil(
     clients.openWindow('/')
   );
