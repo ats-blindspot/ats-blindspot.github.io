@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'blindspot-v4.0.11';
+const CACHE_NAME = 'blindspot-v4.0.12';
 
 const ASSETS = [
   './',
