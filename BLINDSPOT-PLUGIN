@@ -1,0 +1,18 @@
+
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "blindspot",
+  "version": "1.0.0",
+  "description": "Discover real human behavioural blindspots, hidden mistakes, and practical insights through the BLINDSPOT platform.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "BLINDSPOT",
+        "shortDescription": "Discover hidden human behavioural mistakes",
+        "longDescription": "Explore real human behavioural mistakes, understand their hidden consequences, and discover practical insights.",
+        "brandColor": "#9D4EDD",
+        "websiteURL": "https://ats-blindspot.github.io/"
+      }
+    }
+  }
+}
