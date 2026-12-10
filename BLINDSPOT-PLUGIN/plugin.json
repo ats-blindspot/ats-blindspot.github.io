@@ -1,9 +1,7 @@
 
 {
-  "name": "BLINDSPOT",
-  "description": "Discover real human behavioural blindspots, hidden mistakes, and practical insights from the BLINDSPOT platform.",
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "blindspot",
   "version": "1.0.0",
-  "skills": [
-    "skills/blindspot"
-  ]
+  "description": "Discover real human behavioural blindspots, hidden mistakes, and practical insights through the BLINDSPOT platform."
 }
