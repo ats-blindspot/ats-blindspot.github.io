@@ -1,0 +1,9 @@
+
+{
+  "name": "BLINDSPOT",
+  "description": "Discover real human behavioural blindspots, hidden mistakes, and practical insights from the BLINDSPOT platform.",
+  "version": "1.0.0",
+  "skills": [
+    "skills/blindspot"
+  ]
+}
